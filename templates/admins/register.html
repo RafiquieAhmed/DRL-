@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Colorful Sign Up Form</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background: linear-gradient(135deg, #fc466b, #3f5efb);
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        color: #333;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: #ffffff;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        max-width: 500px;
+        width: 100%;
+        position: relative;
+        animation: fadeIn 1s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .project-title {
+        text-align: center;
+        font-size: 30px;
+        font-weight: bold;
+        background: linear-gradient(to right, #ff9966, #ff5e62);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        font-weight: 600;
+        color: #555;
+      }
+
+      .form-control {
+        border-radius: 8px;
+        border: 2px solid #ddd;
+        transition: border-color 0.3s;
+      }
+
+      .form-control:focus {
+        border-color: #ff5e62;
+        box-shadow: 0 0 5px rgba(255, 94, 98, 0.5);
+      }
+
+      .btn-primary {
+        background: linear-gradient(to right, #36d1dc, #5b86e5);
+        border: none;
+        border-radius: 50px;
+        padding: 10px;
+        font-weight: bold;
+        transition: background 0.3s;
+      }
+
+      .btn-primary:hover {
+        background: linear-gradient(to right, #5b86e5, #36d1dc);
+      }
+
+      .tooltip-custom {
+        position: absolute;
+        top: 20px;
+        right: -180px;
+        background: #333;
+        color: #fff;
+        border-radius: 5px;
+        padding: 8px 12px;
+        font-size: 14px;
+      }
+
+      .sign-in-link {
+        text-align: center;
+        margin-top: 15px;
+      }
+
+      .sign-in-link a {
+        color: #36d1dc;
+        text-decoration: none;
+        font-weight: bold;
+      }
+
+      .sign-in-link a:hover {
+        text-decoration: underline;
+      }
+
+      .alert {
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="project-title">Adaptive Malicious URL Detection With DRL</div>
+
+      <h4 class="text-center mb-4">Sign Up Into Your Account</h4>
+
+      <!-- Tooltip Trigger -->
+      <button
+        type="button"
+        class="btn btn-secondary tooltip-custom"
+        data-bs-toggle="tooltip"
+        data-bs-placement="right"
+        title="Admin access only. Click to go to Admin Login."
+        onclick="window.location.href='{% url 'adminlogin' %}'"
+      >
+        Admin Login
+      </button>
+
+      <!-- Django Messages -->
+      {% if messages %}
+      <div class="mb-3">
+        {% for message in messages %}
+        <div
+          class="alert alert-{{ message.tags }} alert-dismissible fade show"
+          role="alert"
+        >
+          {{ message }}
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="alert"
+            aria-label="Close"
+          ></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <form id="signupForm" novalidate method="post">
+        {% csrf_token %}
+        <div class="form-group mb-3">
+          <label for="name">User Name</label>
+          <input
+            type="text"
+            class="form-control"
+            id="name"
+            name="username"
+            placeholder="Enter your name"
+            required
+          />
+          <div class="invalid-feedback">Please enter your name.</div>
+        </div>
+        <div class="form-group mb-3">
+          <label for="email">Email address</label>
+          <input
+            type="email"
+            class="form-control"
+            id="email"
+            name="email"
+            placeholder="Enter your email"
+            required
+          />
+          <div class="invalid-feedback">
+            Please enter a valid email address.
+          </div>
+        </div>
+        <div class="form-group mb-3">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            class="form-control"
+            id="password"
+            name="pswd1"
+            placeholder="Password"
+            required
+            minlength="6"
+          />
+          <div class="invalid-feedback">
+            Password must be at least 6 characters long.
+          </div>
+        </div>
+        <div class="form-group mb-4">
+          <label for="confirmPassword">Confirm Password</label>
+          <input
+            type="password"
+            class="form-control"
+            id="confirmPassword"
+            name="pswd2"
+            placeholder="Confirm your password"
+            required
+          />
+          <div class="invalid-feedback">Passwords do not match.</div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Sign Up</button>
+
+        <div class="sign-in-link mt-3">
+          <p>
+            Already have an account? <a href="{% url 'login' %}">Sign in</a>
+          </p>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      // Custom form validation
+      (function () {
+        "use strict";
+        const form = document.getElementById("signupForm");
+        form.addEventListener(
+          "submit",
+          function (event) {
+            if (!form.checkValidity()) {
+              event.preventDefault();
+              event.stopPropagation();
+            } else if (
+              document.getElementById("password").value !==
+              document.getElementById("confirmPassword").value
+            ) {
+              event.preventDefault();
+              document
+                .getElementById("confirmPassword")
+                .classList.add("is-invalid");
+            } else {
+              alert("Form submitted successfully!");
+            }
+            form.classList.add("was-validated");
+          },
+          false
+        );
+      })();
+
+      // Enable Bootstrap tooltips
+      const tooltipTriggerList = [].slice.call(
+        document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      );
+      const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+      });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

@@ -1,0 +1,339 @@
+{% extends 'users/userbase.html' %} {% block content %} {% load static %}
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adaptive Malicious URL Detection With DRL</title>
+
+  <!-- Bootstrap -->
+  <link
+    rel="stylesheet"
+    href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css"
+  />
+
+  <!-- External CSS -->
+  <link href="{% static 'css/styles.css' %}" rel="stylesheet" />
+
+  <!-- Particles.js -->
+  <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.4.0/dist/confetti.browser.min.js"></script>
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    body {
+      background: linear-gradient(315deg, #2c5364, #203a43, #0f2027);
+      color: white;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+      animation: backgroundShift 15s ease infinite;
+    }
+
+    @keyframes backgroundShift {
+      0% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    #particles-js {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+
+    .glass-card {
+      /* background: rgba(255, 255, 255, 0.1); */
+      background: rgb(107, 107, 224);
+      border-radius: 20px;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+      padding: 40px;
+      text-align: center;
+      animation: fadeIn 1.5s ease-in-out;
+      transition: transform 0.3s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 16px 45px rgba(31, 38, 135, 0.6);
+    }
+
+    .form__input {
+      background: rgba(255, 255, 255, 0.8);
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 15px;
+      width: 100%;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .form__input:focus {
+      box-shadow: 0 0 10px #ff416c;
+    }
+
+    .btn-primary {
+      background-image: linear-gradient(to right, #ff416c, #ff4b2b);
+      border: none;
+      border-radius: 8px;
+    }
+
+    .btn-success,
+    .btn-danger {
+      display: none;
+      width: 100%;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    .loader-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      display: none;
+    }
+
+    .loader {
+      border: 8px solid #f3f3f3;
+      border-top: 8px solid #ff416c;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-icon {
+      font-size: 40px;
+      display: block;
+      margin-bottom: 10px;
+      animation: fadeIn 1s ease;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="particles-js"></div>
+
+  <!-- Loader Overlay -->
+  <div class="loader-overlay" id="loaderOverlay">
+    <div class="loader"></div>
+  </div>
+
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="glass-card">
+          <h2>🔍 PHISHING URL DETECTION</h2>
+          <form method="post" onsubmit="showLoader()">
+            {% csrf_token %}
+            <input
+              type="text"
+              class="form__input form-control"
+              name="url"
+              id="url"
+              placeholder="Enter URL"
+              required
+            />
+            <button type="submit" class="btn btn-primary btn-block">
+              Check here
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <br />
+
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="glass-card">
+          {% if url %}
+          <h6>
+            <a href="{{ url }}" target="_blank" style="color: #fddb3a"
+              >{{ url }}</a
+            >
+          </h6>
+          <br />
+          <div id="resultDisplay">
+            <div class="result-icon" id="resultIcon"></div>
+            <h3 id="prediction"></h3>
+          </div>
+          <button
+            class="btn btn-danger"
+            id="button2"
+            onclick="window.open('{{ url }}')"
+          >
+            ⚠️ Still want to Continue
+          </button>
+          <button
+            class="btn btn-success"
+            id="button1"
+            onclick="window.open('{{ url }}')"
+          >
+            ✅ Continue
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap & Scripts -->
+  <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+
+  <script>
+    // Loader
+    function showLoader() {
+      document.getElementById("loaderOverlay").style.display = "flex";
+    }
+
+    // Dynamic Prediction Display
+    let x = "{{ xx }}";
+    let num = x * 100;
+    if (0 <= x && x < 0.5) {
+      num = 100 - num;
+    }
+    let txtx = num.toFixed(2);
+
+    if (x <= 1 && x >= 0.5) {
+      document.getElementById(
+        "prediction"
+      ).innerHTML = `<span style="color: #00ff00;">Website is ${txtx}% safe to use.</span>`;
+      document.getElementById("resultIcon").innerHTML = "✅";
+      document.getElementById("button1").style.display = "block";
+
+      // Confetti burst
+      confetti({
+        particleCount: 120,
+        spread: 100,
+        origin: { y: 0.6 },
+      });
+      confetti({
+        particleCount: 80,
+        spread: 80,
+        angle: 60,
+        origin: { x: 0.2, y: 0.6 },
+      });
+      confetti({
+        particleCount: 80,
+        spread: 80,
+        angle: 120,
+        origin: { x: 0.8, y: 0.6 },
+      });
+    } else if (0 <= x && x < 0.5) {
+      document.getElementById(
+        "prediction"
+      ).innerHTML = `<span style="color: #ff4c4c;">Website is ${txtx}% unsafe to use!</span>`;
+      document.getElementById("resultIcon").innerHTML = "❌";
+      document.getElementById("button2").style.display = "block";
+
+      // Toast alert using SweetAlert2
+      Swal.fire({
+        icon: "warning",
+        title: "Caution!",
+        text: "The website you entered might be unsafe. Proceed with caution.",
+        confirmButtonColor: "#ff4b2b",
+        timer: 5000,
+      });
+    }
+  </script>
+
+  <!-- Particles.js snow effect -->
+  <script>
+    particlesJS("particles-js", {
+      particles: {
+        number: {
+          value: 150,
+          density: {
+            enable: true,
+            value_area: 800,
+          },
+        },
+        color: {
+          value: "#ffffff",
+        },
+        shape: {
+          type: "circle",
+          stroke: {
+            width: 0,
+            color: "#000000",
+          },
+        },
+        opacity: {
+          value: 0.7,
+          random: true,
+          anim: {
+            enable: false,
+          },
+        },
+        size: {
+          value: 4,
+          random: true,
+          anim: {
+            enable: false,
+          },
+        },
+        move: {
+          enable: true,
+          speed: 2,
+          direction: "bottom",
+          random: true,
+          straight: false,
+          out_mode: "out",
+          bounce: false,
+        },
+      },
+      interactivity: {
+        detect_on: "canvas",
+        events: {
+          onhover: {
+            enable: false,
+          },
+          onclick: {
+            enable: false,
+          },
+          resize: true,
+        },
+      },
+      retina_detect: true,
+    });
+  </script>
+</body>
+{% endblock %}
